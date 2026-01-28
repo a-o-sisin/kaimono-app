@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <title>サクッと5商品比較</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f5f5f7;
+            text-align: center;
+            padding: 20px;
+            color: #333;
+        }
+        h2 { font-size: 1.2rem; margin-bottom: 20px; }
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            max-width: 400px;
+            margin: 0 auto;
+        }
+        .row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            border-bottom: 1px dashed #eee;
+            padding-bottom: 15px;
+        }
+        .row:last-child { border-bottom: none; }
+        .label {
+            font-weight: bold;
+            font-size: 1.2rem;
+            width: 30px;
+        }
+        /* A~Eの色設定 */
+        .label.a { color: #e91e63; }
+        .label.b { color: #2196f3; }
+        .label.c { color: #4caf50; }
+        .label.d { color: #ff9800; }
+        .label.e { color: #9c27b0; }
+
+        /* 入力欄 */
+        input {
+            width: 40%;
+            padding: 12px;
+            font-size: 16px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            text-align: center;
+            background: #f9f9f9;
+        }
+        input:focus {
+            border-color: #2196f3;
+            outline: none;
+            background: #fff;
+        }
+        
+        /* ボタンエリア */
+        .button-area {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            max-width: 440px; 
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        button {
+            padding: 15px 0;
+            border: none;
+            border-radius: 30px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+        button:active { opacity: 0.7; }
+
+        /* 比較ボタン */
+        #btn-compare {
+            background-color: #333;
+            color: white;
+            font-size: 1.1rem;
+            flex: 2;
+        }
+        
+        /* リセットボタン */
+        #btn-reset {
+            background-color: #e0e0e0;
+            color: #555;
+            font-size: 0.9rem;
+            flex: 1;
+        }
+        
+        #result {
+            margin-top: 20px;
+            font-weight: bold;
+            text-align: left;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+
+    <h2>⚡ サクッと5商品比較</h2>
+
+    <div class="container">
+        <div class="row">
+            <span class="label a">A</span>
+            <input type="number" id="capA" placeholder="容量" inputmode="numeric">
+            <input type="number" id="priceA" placeholder="価格(円)" inputmode="numeric">
+        </div>
+        <div class="row">
+            <span class="label b">B</span>
+            <input type="number" id="capB" placeholder="容量" inputmode="numeric">
+            <input type="number" id="priceB" placeholder="価格(円)" inputmode="numeric">
+        </div>
+        <div class="row">
+            <span class="label c">C</span>
+            <input type="number" id="capC" placeholder="容量" inputmode="numeric">
+            <input type="number" id="priceC" placeholder="価格(円)" inputmode="numeric">
+        </div>
+        <div class="row">
+            <span class="label d">D</span>
+            <input type="number" id="capD" placeholder="容量" inputmode="numeric">
+            <input type="number" id="priceD" placeholder="価格(円)" inputmode="numeric">
+        </div>
+        <div class="row">
+            <span class="label e">E</span>
+            <input type="number" id="capE" placeholder="容量" inputmode="numeric">
+            <input type="number" id="priceE" placeholder="価格(円)" inputmode="numeric">
+        </div>
+    </div>
+
+    <div class="button-area">
+        <button id="btn-compare" type="button" onclick="startCompare()">比較する！</button>
+        <button id="btn-reset" type="button" onclick="clearAll()">リセット</button>
+    </div>
+
+    <div id="result"></div>
+
+    <script>
+        function startCompare() {
+            // 入力値を取得するためのヘルパー関数
+            let getVal = (id) => parseFloat(document.getElementById(id).value);
+            
+            let capA = getVal('capA'), priceA = getVal('priceA');
+            let capB = getVal('capB'), priceB = getVal('priceB');
+            let capC = getVal('capC'), priceC = getVal('priceC');
+            let capD = getVal('capD'), priceD = getVal('priceD');
+            let capE = getVal('capE'), priceE = getVal('priceE');
+
+            let resultHTML = "";
+            let products = [];
+            
+            const colors = {
+                A: "#e91e63", B: "#2196f3", C: "#4caf50", D: "#ff9800", E: "#9c27b0"
+            };
+
+            // 計算処理
+            if(capA && priceA) products.push({name: "A", unit: priceA / capA, color: colors.A, text: `<span style="color:${colors.A}">A</span>: 単価 ${(priceA / capA).toFixed(2)} 円`});
+            if(capB && priceB) products.push({name: "B", unit: priceB / capB, color: colors.B, text: `<span style="color:${colors.B}">B</span>: 単価 ${(priceB / capB).toFixed(2)} 円`});
+            if(capC && priceC) products.push({name: "C", unit: priceC / capC, color: colors.C, text: `<span style="color:${colors.C}">C</span>: 単価 ${(priceC / capC).toFixed(2)} 円`});
+            if(capD && priceD) products.push({name: "D", unit: priceD / capD, color: colors.D, text: `<span style="color:${colors.D}">D</span>: 単価 ${(priceD / capD).toFixed(2)} 円`});
+            if(capE && priceE) products.push({name: "E", unit: priceE / capE, color: colors.E, text: `<span style="color:${colors.E}">E</span>: 単価 ${(priceE / capE).toFixed(2)} 円`});
+
+            // エラーハンドリング
+            if(products.length < 2) {
+                document.getElementById('result').innerHTML = "少なくとも2つの商品を入力してください";
+                return;
+            }
+
+            // 安い順に並び替え
+            products.sort((a, b) => a.unit - b.unit);
+
+            // --- ここを変更しました（同着判定のロジック） ---
+            
+            // 最安値（1位の単価）を取得
+            let bestPrice = products[0].unit;
+
+            // 最安値と全く同じ単価の商品をすべてリストアップ
+            // ※計算上の誤差が出ないように単純比較しています
+            let winners = products.filter(p => p.unit === bestPrice);
+
+            if (winners.length > 1) {
+                // 1位が複数の場合（引き分け）
+                // 名前を「A」と「B」のように繋げて、それぞれの色を付ける
+                let winnerNames = winners.map(p => `<span style="color:${p.color}">${p.name}</span>`).join(" と ");
+                
+                resultHTML += `<span style="font-size:1.3em;">⚖️ お得度は同じです！<br>【商品 ${winnerNames}】</span><br><hr>`;
+            } else {
+                // 単独1位の場合
+                let winner = winners[0];
+                resultHTML += `<span style="color:${winner.color}; font-size:1.3em;">🏆 最安は【商品${winner.name}】です！</span><br><hr>`;
+            }
+            // ------------------------------------------
+
+            products.forEach(p => {
+                resultHTML += p.text + "<br>";
+            });
+
+            document.getElementById('result').innerHTML = resultHTML;
+        }
+
+        // リセット関数
+        function clearAll() {
+            let inputs = document.querySelectorAll('input');
+            inputs.forEach(input => input.value = '');
+            document.getElementById('result').innerHTML = '';
+        }
+    </script>
+</body>
+</html>
