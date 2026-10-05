@@ -22,28 +22,30 @@
             max-width: 400px;
             margin: 0 auto;
         }
+        .item-wrapper {
+            margin-bottom: 15px;
+            border-bottom: 1px dashed #eee;
+            padding-bottom: 10px;
+        }
+        .item-wrapper:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+        
         .row {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            margin-bottom: 15px;
-            border-bottom: 1px dashed #eee;
-            padding-bottom: 15px;
         }
-        .row:last-child { border-bottom: none; }
+        
         .label {
             font-weight: bold;
             font-size: 1.2rem;
             width: 30px;
         }
-        /* A~Eの色設定 */
         .label.a { color: #e91e63; }
         .label.b { color: #2196f3; }
         .label.c { color: #4caf50; }
         .label.d { color: #ff9800; }
         .label.e { color: #9c27b0; }
 
-        /* 入力欄 */
         input {
             width: 40%;
             padding: 12px;
@@ -58,8 +60,52 @@
             outline: none;
             background: #fff;
         }
+
+        /* 割引トグルボタン（アクセシビリティ対応） */
+        .toggle-btn {
+            display: block;
+            text-align: right;
+            font-size: 0.8rem;
+            color: #666;
+            margin-top: 8px;
+            cursor: pointer;
+            background: none;
+            border: none;
+            width: 100%;
+            padding: 0;
+            font-family: inherit;
+        }
+        .toggle-btn:hover { color: #2196f3; }
+
+        .discount-area {
+            display: none;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 10px;
+            margin-top: 10px;
+            justify-content: flex-end;
+            gap: 10px;
+            animation: fadeIn 0.2s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
         
-        /* ボタンエリア */
+        .discount-area input {
+            width: 35%;
+            padding: 8px;
+            font-size: 14px;
+        }
+        .discount-area select {
+            width: 30%;
+            padding: 8px;
+            font-size: 14px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            background: #fff;
+        }
+
         .button-area {
             display: flex;
             gap: 10px;
@@ -68,8 +114,7 @@
             margin-left: auto;
             margin-right: auto;
         }
-
-        button {
+        .main-btn {
             padding: 15px 0;
             border: none;
             border-radius: 30px;
@@ -77,17 +122,14 @@
             cursor: pointer;
             transition: opacity 0.2s;
         }
-        button:active { opacity: 0.7; }
+        .main-btn:active { opacity: 0.7; }
 
-        /* 比較ボタン */
         #btn-compare {
             background-color: #333;
             color: white;
             font-size: 1.1rem;
             flex: 2;
         }
-        
-        /* リセットボタン */
         #btn-reset {
             background-color: #e0e0e0;
             color: #555;
@@ -101,6 +143,19 @@
             text-align: left;
             line-height: 1.6;
         }
+        .error-msg {
+            color: #d32f2f;
+            background-color: #ffebee;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+        }
+        .price-details {
+            font-size: 0.8em;
+            color: #666;
+            font-weight: normal;
+        }
     </style>
 </head>
 <body>
@@ -108,107 +163,267 @@
     <h2>⚡ サクッと5商品比較</h2>
 
     <div class="container">
-        <div class="row">
-            <span class="label a">A</span>
-            <input type="number" id="capA" placeholder="容量" inputmode="numeric">
-            <input type="number" id="priceA" placeholder="価格(円)" inputmode="numeric">
+        <!-- 商品A -->
+        <div class="item-wrapper">
+            <div class="row">
+                <span class="label a">A</span>
+                <input type="number" id="capA" placeholder="容量" inputmode="decimal" step="any">
+                <input type="number" id="priceA" placeholder="価格(円)" inputmode="numeric">
+            </div>
+            <button type="button" class="toggle-btn" id="toggleA" onclick="toggleDiscount('A')" aria-expanded="false">＋ 割引を追加</button>
+            <div class="discount-area" id="discountAreaA">
+                <input type="number" id="discA" placeholder="割引値" inputmode="numeric">
+                <select id="typeA">
+                    <option value="yen">円引</option>
+                    <option value="percent">％引</option>
+                </select>
+            </div>
         </div>
-        <div class="row">
-            <span class="label b">B</span>
-            <input type="number" id="capB" placeholder="容量" inputmode="numeric">
-            <input type="number" id="priceB" placeholder="価格(円)" inputmode="numeric">
+
+        <!-- 商品B -->
+        <div class="item-wrapper">
+            <div class="row">
+                <span class="label b">B</span>
+                <input type="number" id="capB" placeholder="容量" inputmode="decimal" step="any">
+                <input type="number" id="priceB" placeholder="価格(円)" inputmode="numeric">
+            </div>
+            <button type="button" class="toggle-btn" id="toggleB" onclick="toggleDiscount('B')" aria-expanded="false">＋ 割引を追加</button>
+            <div class="discount-area" id="discountAreaB">
+                <input type="number" id="discB" placeholder="割引値" inputmode="numeric">
+                <select id="typeB">
+                    <option value="yen">円引</option>
+                    <option value="percent">％引</option>
+                </select>
+            </div>
         </div>
-        <div class="row">
-            <span class="label c">C</span>
-            <input type="number" id="capC" placeholder="容量" inputmode="numeric">
-            <input type="number" id="priceC" placeholder="価格(円)" inputmode="numeric">
+
+        <!-- 商品C -->
+        <div class="item-wrapper">
+            <div class="row">
+                <span class="label c">C</span>
+                <input type="number" id="capC" placeholder="容量" inputmode="decimal" step="any">
+                <input type="number" id="priceC" placeholder="価格(円)" inputmode="numeric">
+            </div>
+            <button type="button" class="toggle-btn" id="toggleC" onclick="toggleDiscount('C')" aria-expanded="false">＋ 割引を追加</button>
+            <div class="discount-area" id="discountAreaC">
+                <input type="number" id="discC" placeholder="割引値" inputmode="numeric">
+                <select id="typeC">
+                    <option value="yen">円引</option>
+                    <option value="percent">％引</option>
+                </select>
+            </div>
         </div>
-        <div class="row">
-            <span class="label d">D</span>
-            <input type="number" id="capD" placeholder="容量" inputmode="numeric">
-            <input type="number" id="priceD" placeholder="価格(円)" inputmode="numeric">
+
+        <!-- 商品D -->
+        <div class="item-wrapper">
+            <div class="row">
+                <span class="label d">D</span>
+                <input type="number" id="capD" placeholder="容量" inputmode="decimal" step="any">
+                <input type="number" id="priceD" placeholder="価格(円)" inputmode="numeric">
+            </div>
+            <button type="button" class="toggle-btn" id="toggleD" onclick="toggleDiscount('D')" aria-expanded="false">＋ 割引を追加</button>
+            <div class="discount-area" id="discountAreaD">
+                <input type="number" id="discD" placeholder="割引値" inputmode="numeric">
+                <select id="typeD">
+                    <option value="yen">円引</option>
+                    <option value="percent">％引</option>
+                </select>
+            </div>
         </div>
-        <div class="row">
-            <span class="label e">E</span>
-            <input type="number" id="capE" placeholder="容量" inputmode="numeric">
-            <input type="number" id="priceE" placeholder="価格(円)" inputmode="numeric">
+
+        <!-- 商品E -->
+        <div class="item-wrapper">
+            <div class="row">
+                <span class="label e">E</span>
+                <input type="number" id="capE" placeholder="容量" inputmode="decimal" step="any">
+                <input type="number" id="priceE" placeholder="価格(円)" inputmode="numeric">
+            </div>
+            <button type="button" class="toggle-btn" id="toggleE" onclick="toggleDiscount('E')" aria-expanded="false">＋ 割引を追加</button>
+            <div class="discount-area" id="discountAreaE">
+                <input type="number" id="discE" placeholder="割引値" inputmode="numeric">
+                <select id="typeE">
+                    <option value="yen">円引</option>
+                    <option value="percent">％引</option>
+                </select>
+            </div>
         </div>
     </div>
 
     <div class="button-area">
-        <button id="btn-compare" type="button" onclick="startCompare()">比較する！</button>
-        <button id="btn-reset" type="button" onclick="clearAll()">リセット</button>
+        <button id="btn-compare" class="main-btn" type="button" onclick="startCompare()">比較する！</button>
+        <button id="btn-reset" class="main-btn" type="button" onclick="clearAll()">リセット</button>
     </div>
 
     <div id="result"></div>
 
     <script>
+        function toggleDiscount(id) {
+            const area = document.getElementById('discountArea' + id);
+            const btn = document.getElementById('toggle' + id);
+            
+            if (area.style.display === 'flex') {
+                // エリアを閉じる際の処理（割引額をクリアして無効化）
+                area.style.display = 'none';
+                btn.innerText = '＋ 割引を追加';
+                btn.setAttribute('aria-expanded', 'false');
+                document.getElementById('disc' + id).value = ''; 
+            } else {
+                area.style.display = 'flex';
+                btn.innerText = 'ー 割引を閉じる';
+                btn.setAttribute('aria-expanded', 'true');
+            }
+        }
+
         function startCompare() {
-            // 入力値を取得するためのヘルパー関数
-            let getVal = (id) => parseFloat(document.getElementById(id).value);
-            
-            let capA = getVal('capA'), priceA = getVal('priceA');
-            let capB = getVal('capB'), priceB = getVal('priceB');
-            let capC = getVal('capC'), priceC = getVal('priceC');
-            let capD = getVal('capD'), priceD = getVal('priceD');
-            let capE = getVal('capE'), priceE = getVal('priceE');
-
             let resultHTML = "";
+            let errorHTML = "";
             let products = [];
-            
-            const colors = {
-                A: "#e91e63", B: "#2196f3", C: "#4caf50", D: "#ff9800", E: "#9c27b0"
-            };
+            const items = ['A', 'B', 'C', 'D', 'E'];
+            const colors = { A: "#e91e63", B: "#2196f3", C: "#4caf50", D: "#ff9800", E: "#9c27b0" };
 
-            // 計算処理
-            if(capA && priceA) products.push({name: "A", unit: priceA / capA, color: colors.A, text: `<span style="color:${colors.A}">A</span>: 単価 ${(priceA / capA).toFixed(2)} 円`});
-            if(capB && priceB) products.push({name: "B", unit: priceB / capB, color: colors.B, text: `<span style="color:${colors.B}">B</span>: 単価 ${(priceB / capB).toFixed(2)} 円`});
-            if(capC && priceC) products.push({name: "C", unit: priceC / capC, color: colors.C, text: `<span style="color:${colors.C}">C</span>: 単価 ${(priceC / capC).toFixed(2)} 円`});
-            if(capD && priceD) products.push({name: "D", unit: priceD / capD, color: colors.D, text: `<span style="color:${colors.D}">D</span>: 単価 ${(priceD / capD).toFixed(2)} 円`});
-            if(capE && priceE) products.push({name: "E", unit: priceE / capE, color: colors.E, text: `<span style="color:${colors.E}">E</span>: 単価 ${(priceE / capE).toFixed(2)} 円`});
+            let maxCap = 0; 
 
-            // エラーハンドリング
+            items.forEach(id => {
+                let capStr = document.getElementById('cap' + id).value.trim();
+                let priceStr = document.getElementById('price' + id).value.trim();
+                
+                let hasCap = capStr !== "";
+                let hasPrice = priceStr !== "";
+
+                // 片方でも入力されている商品のみ処理（両方空欄はスキップ）
+                if (hasCap || hasPrice) {
+                    // 入力漏れチェック
+                    if (!hasCap || !hasPrice) {
+                        errorHTML += `【商品${id}】容量と価格の両方を入力してください。<br>`;
+                        return; // forEach内の次の商品へ
+                    }
+
+                    let cap = parseFloat(capStr);
+                    let price = parseFloat(priceStr);
+
+                    if (isNaN(cap) || cap <= 0 || isNaN(price) || price < 0) {
+                        errorHTML += `【商品${id}】容量は0より大きい値、価格は0以上の数値を入力してください。<br>`;
+                        return;
+                    }
+
+                    // 価格の整数チェック
+                    if (!Number.isInteger(price)) {
+                        errorHTML += `【商品${id}】価格は整数で入力してください。<br>`;
+                        return;
+                    }
+
+                    let discStr = document.getElementById('disc' + id).value.trim();
+                    let disc = 0;
+                    let type = document.getElementById('type' + id).value;
+
+                    // 割引入力がある場合のバリデーション
+                    if (discStr !== "") {
+                        disc = parseFloat(discStr);
+                        // マイナス値などのチェック
+                        if (isNaN(disc) || disc < 0) {
+                            errorHTML += `【商品${id}】割引値は0以上の数値を入力してください。<br>`;
+                            return;
+                        }
+
+                        if (disc > 0) {
+                            if (type === 'yen' && disc >= price) {
+                                errorHTML += `【商品${id}】割引額(${disc}円)が元の価格(${price}円)以上です。<br>`;
+                                return;
+                            }
+                            if (type === 'percent' && disc >= 100) {
+                                errorHTML += `【商品${id}】割引率(${disc}％)は1〜99の間で入力してください。<br>`;
+                                return;
+                            }
+                        }
+                    }
+
+                    if (cap > maxCap) maxCap = cap;
+
+                    // 割引計算と丸め処理（切り捨て）
+                    let finalPrice = price;
+                    if (disc > 0) {
+                        if (type === 'yen') {
+                            finalPrice = price - disc;
+                        } else if (type === 'percent') {
+                            finalPrice = price * (1 - disc / 100);
+                        }
+                    }
+                    finalPrice = Math.floor(finalPrice);
+
+                    products.push({
+                        name: id,
+                        cap: cap,
+                        originalPrice: price,
+                        finalPrice: finalPrice,
+                        color: colors[id]
+                    });
+                }
+            });
+
+            // エラーがあれば処理を中断して表示
+            if (errorHTML !== "") {
+                document.getElementById('result').innerHTML = `<div class="error-msg">${errorHTML}</div>`;
+                return;
+            }
+
             if(products.length < 2) {
                 document.getElementById('result').innerHTML = "少なくとも2つの商品を入力してください";
                 return;
             }
 
-            // 安い順に並び替え
-            products.sort((a, b) => a.unit - b.unit);
+            // 容量の桁数に基づく基準単位の計算（10未満の小数は1単位とする）
+            let baseUnit = 1;
+            if (maxCap >= 10) {
+                let maxDigits = Math.floor(Math.log10(maxCap)) + 1; 
+                baseUnit = Math.pow(10, Math.max(0, maxDigits - 2)); 
+            }
 
-            // --- ここを変更しました（同着判定のロジック） ---
-            
-            // 最安値（1位の単価）を取得
-            let bestPrice = products[0].unit;
+            // 単価計算と結果テキストの生成
+            products.forEach(p => {
+                p.unit = (p.finalPrice / p.cap) * baseUnit;
+                p.compareUnit = Math.round(p.unit * 10000) / 10000;
+                
+                let priceInfo = p.originalPrice === p.finalPrice ? 
+                                `定価: ${p.originalPrice}円` : 
+                                `<s>${p.originalPrice}円</s> ➔ 割引後: <span style="color:#e91e63; font-weight:bold;">${p.finalPrice}円</span>`;
 
-            // 最安値と全く同じ単価の商品をすべてリストアップ
-            // ※計算上の誤差が出ないように単純比較しています
-            let winners = products.filter(p => p.unit === bestPrice);
+                p.text = `<span style="color:${p.color}; font-size:1.1em;">${p.name}</span>: ${baseUnit}単位あたり <b>${p.unit.toFixed(2)}</b> 円<br>
+                          <span class="price-details">(${p.cap}入 / ${priceInfo})</span>`;
+            });
+
+            products.sort((a, b) => a.compareUnit - b.compareUnit);
+
+            let bestPrice = products[0].compareUnit;
+            let winners = products.filter(p => p.compareUnit === bestPrice);
 
             if (winners.length > 1) {
-                // 1位が複数の場合（引き分け）
-                // 名前を「A」と「B」のように繋げて、それぞれの色を付ける
                 let winnerNames = winners.map(p => `<span style="color:${p.color}">${p.name}</span>`).join(" と ");
-                
                 resultHTML += `<span style="font-size:1.3em;">⚖️ お得度は同じです！<br>【商品 ${winnerNames}】</span><br><hr>`;
             } else {
-                // 単独1位の場合
                 let winner = winners[0];
                 resultHTML += `<span style="color:${winner.color}; font-size:1.3em;">🏆 最安は【商品${winner.name}】です！</span><br><hr>`;
             }
-            // ------------------------------------------
 
             products.forEach(p => {
-                resultHTML += p.text + "<br>";
+                resultHTML += `<div style="margin-bottom:10px;">${p.text}</div>`;
             });
 
             document.getElementById('result').innerHTML = resultHTML;
         }
 
-        // リセット関数
         function clearAll() {
             let inputs = document.querySelectorAll('input');
             inputs.forEach(input => input.value = '');
+            
+            const items = ['A', 'B', 'C', 'D', 'E'];
+            items.forEach(id => {
+                document.getElementById('discountArea' + id).style.display = 'none';
+                let btn = document.getElementById('toggle' + id);
+                btn.innerText = '＋ 割引を追加';
+                btn.setAttribute('aria-expanded', 'false');
+                document.getElementById('type' + id).value = 'yen';
+            });
+
             document.getElementById('result').innerHTML = '';
         }
     </script>
